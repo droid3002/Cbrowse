@@ -1,0 +1,7 @@
+build/
+cache/
+*.res
+*.o
+*.exe
+*.zip
+*.log

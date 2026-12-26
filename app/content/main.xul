@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<!-- Cbrowse main browser window.
+     This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0. If a copy of the MPL was not distributed with this
+     file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+
+<?xml-stylesheet href="chrome://global/skin/" type="text/css"?>
+<?xml-stylesheet href="chrome://cbrowse/content/main.css" type="text/css"?>
+
+<window id="cbrowse-window"
+        title="Cbrowse"
+        width="1200" height="800"
+        windowtype="cbrowse:main"
+        icons="chrome://cbrowse/content/icon.png"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+        onload="Cbrowse.init(event);"
+        onunload="Cbrowse.shutdown();">
+
+  <script type="application/javascript" src="chrome://cbrowse/content/main.js"/>
+
+  <keyset id="cb-keys">
+    <key id="key-new-tab" key="t" modifiers="accel" oncommand="Cbrowse.newTab();"/>
+    <key id="key-close-tab" key="w" modifiers="accel" oncommand="Cbrowse.closeActiveTab();"/>
+    <key id="key-focus-url" key="l" modifiers="accel" oncommand="Cbrowse.focusURL();"/>
+    <key id="key-reload" key="r" modifiers="accel" oncommand="Cbrowse.reload();"/>
+    <key id="key-reload-f5" keycode="VK_F5" oncommand="Cbrowse.reload();"/>
+    <key id="key-back" keycode="VK_LEFT" modifiers="alt" oncommand="Cbrowse.goBack();"/>
+    <key id="key-forward" keycode="VK_RIGHT" modifiers="alt" oncommand="Cbrowse.goForward();"/>
+    <key id="key-home" keycode="VK_HOME" modifiers="alt" oncommand="Cbrowse.goHome();"/>
+    <key id="key-next-tab" keycode="VK_TAB" modifiers="control" oncommand="Cbrowse.nextTab();"/>
+    <key id="key-prev-tab" keycode="VK_TAB" modifiers="control,shift" oncommand="Cbrowse.prevTab();"/>
+  </keyset>
+
+  <hbox id="tabbar" align="center">
+    <hbox id="tabstrip" align="center"/>
+    <button id="newtab-btn" class="icon-btn tab-new" label="+" tooltiptext="New tab (Ctrl+T)"
+            oncommand="Cbrowse.newTab();"/>
+    <spacer flex="1"/>
+  </hbox>
+
+  <hbox id="navbar" align="center">
+    <button id="back-btn" class="nav-btn" label="◀" tooltiptext="Back (Alt+Left)"
+            oncommand="Cbrowse.goBack();"/>
+    <button id="fwd-btn" class="nav-btn" label="▶" tooltiptext="Forward (Alt+Right)"
+            oncommand="Cbrowse.goForward();"/>
+    <button id="reload-btn" class="nav-btn" label="↻" tooltiptext="Reload (Ctrl+R)"
+            oncommand="Cbrowse.reloadOrStop();"/>
+    <button id="home-btn" class="nav-btn" label="⌂" tooltiptext="Home (Alt+Home)"
+            oncommand="Cbrowse.goHome();"/>
+    <hbox id="urlbox" flex="1" align="center">
+      <label id="security-label" class="security-label" value=""/>
+      <textbox id="urlbar" class="urlbar" flex="1" value=""
+               placeholder="Search with DuckDuckGo or enter address"
+               onkeypress="Cbrowse.onUrlbarKeyPress(event);"
+               onfocus="Cbrowse.onUrlbarFocus();"
+               onblur="Cbrowse.onUrlbarBlur();"/>
+    </hbox>
+    <button id="go-btn" class="nav-btn go-btn" label="Go" tooltiptext="Go (Enter)"
+            oncommand="Cbrowse.navigateFromUrlbar();"/>
+  </hbox>
+
+  <deck id="deck" flex="1"/>
+
+  <hbox id="statusbar" align="center">
+    <label id="status-text" class="status-text" flex="1" crop="end" value=""/>
+    <hbox id="progress" class="progress" hidden="true" align="center">
+      <hbox id="progress-fill" class="progress-fill"/>
+    </hbox>
+  </hbox>
+</window>
