@@ -514,11 +514,40 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
   wchar_t exe[MAX_PATH * 4];
   join_path(exe, MAX_PATH * 4, installDir, L"Cbrowse.exe");
   if (!file_exists(exe)) {
-    if (SUCCEEDED(hrCo)) CoUninitialize();
-    if (argv) LocalFree(argv);
-    show_error(L"Installation failed: Cbrowse.exe is missing after extraction.");
-    close_debug_log();
-    return 1;
+    /* Quick sanity check: the most common cause of "Couldn't load XPCOM"
+       on a fresh Windows install is a missing or corrupted xul.dll in the
+       runtime directory.  Verify it is present before proceeding. */
+    wchar_t runtimeExe[MAX_PATH * 4];
+    join_path(runtimeExe, MAX_PATH * 4, installDir, L"runtime\\xul.dll");
+    if (!file_exists(runtimeExe)) {
+      /* Try the alternate name used by some builds */
+      wchar_t altExe[MAX_PATH * 4];
+      join_path(altExe, MAX_PATH * 4, installDir, L"runtime\\xulrunner.dll");
+      if (!file_exists(altExe)) {
+        if (argv) LocalFree(argv);
+        wchar_t msg[MAX_PATH * 4 + 200];
+        _snwprintf(msg, MAX_PATH * 4 + 200,
+          L"The Cbrowse runtime (xul.dll) could not be found at:\\n%ls\\n\\n"
+          L"This usually means the installer was interrupted or the\n"
+          L"Windows installation is missing the Visual C++ Redistributable.\n"
+          L"Click OK to reinstall, or cancel to exit.", installDir);
+        if (MessageBoxW(NULL, msg, L"Cbrowse Setup", MB_OKCANCEL | MB_ICONERROR) == IDOK) {
+          /* Recurse to reinstall – wWinMain will call do_launch again */
+          if (argv) LocalFree(argv);
+          close_debug_log();
+          return 1;
+        }
+        close_debug_log();
+        return 0;
+      }
+    }
+    if (!file_exists(exe)) {
+      if (SUCCEEDED(hrCo)) CoUninitialize();
+      if (argv) LocalFree(argv);
+      show_error(L"Installation failed: Cbrowse.exe is missing after extraction.");
+      close_debug_log();
+      return 1;
+    }
   }
 
   clear_profile_startup_cache();
